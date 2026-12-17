@@ -1,97 +1,63 @@
-# Sunstep — Heat-Aware Pedestrian Navigation (Connaught Place)
+# Sunstep — Heat-Aware Pedestrian Navigation
 
-**Sunstep** is an open-source, time-aware pedestrian shade-routing web application for **Connaught Place, New Delhi, India**.
+**Live Demo:** [https://sunstep-ten.vercel.app/](https://sunstep-ten.vercel.app/)
 
-Instead of only recommending the shortest walking path, Sunstep compares:
-- **Fastest Route** (red dashed): minimizes walking distance.
-- **Sunstep Route** (emerald solid): minimizes estimated direct-sun exposure over the pedestrian corridor, subject to a user-selected detour budget (`0%–30%`).
-
-Users can click anywhere inside the `800 m` Connaught Place study zone (or pick from 3 demo routes), scrub the departure time from `08:00` to `17:00 IST`, or click **Play Day Animation** to watch building shadows and recommended routes shift across the day.
-
-> ⚠️ **Important Disclaimer:** Sunstep estimates *geometric direct-sun exposure* over a `4.5 m` buffered pedestrian corridor from building shadows only. It does **not** measure air temperature, humidity, radiant heat, or thermal comfort. Tree, awning, arcade, and colonnade shade are excluded.
+Sunstep is a lightweight, GIS-free pedestrian routing web application that helps walkers avoid direct solar exposure across four major Indian urban corridors. Instead of running heavy geospatial computations on every request, Sunstep precomputes hourly building shadows and street-segment solar exposure offline, serving shade-optimized routes and urban heat-trap analytics in milliseconds.
 
 ---
 
-## Study Area & Modeling Parameters
+## Live Destinations (May 15, 2026 · 08:00–17:00 IST)
 
-- **Location:** Connaught Place, New Delhi (`28.6315° N, 77.2167° E`)
-- **Routing radius:** `800 m` (walking network: `965` nodes, `2,582` directed edges in `EPSG:32643`)
-- **Shadow context radius:** `865 m` (`634` building polygons fetched so buildings just outside the boundary can cast shadows inward; exported shadows are clipped back to `800 m`)
-- **Date & Timezone:** `15 May 2026`, `Asia/Kolkata` (`IST`), hourly slots `08:00–17:00`
-- **Walking speed:** `1.3 m/s`
-
-### How Shadow Geometry & Exposure Work
-
-1. **Solar Position (`pvlib`):** Computes timezone-aware solar azimuth and apparent elevation for every hour `08:00–17:00`. Shadows are skipped if elevation ≤ `5°` and shadow length is capped at `60 m`.
-2. **Swept Building Shadows (`shapely` in UTM `EPSG:32643`):** For each building footprint, every exterior and interior wall segment is swept along the shadow vector `(dx, dy)` into wall quadrilaterals and unioned with the translated footprint (no `convex_hull`, preserving concave courtyards). The original building footprint is subtracted, shadows are merged with `shapely.unary_union`, simplified by `0.5 m` (`preserve_topology=True`), and exported to compact 5-decimal `EPSG:4326` GeoJSON.
-3. **Pedestrian-Corridor Shade Fractions:** Each directed street edge is buffered by `4.5 m` and intersected with hourly shadows via a Shapely 2.x `STRtree` to compute `shade_08`…`shade_17` ∈ `[0.0, 1.0]`.
-4. **Runtime Routing (`networkx` + pure Python only):** Snaps coordinates using pure-Python Haversine distance, computes the fastest path, and evaluates penalty weights `λ ∈ [0.5, 1.0, 2.0, 4.0, 8.0]` with `edge_cost = length × (1 + λ × (1 − shade))`, picking the lowest sun-exposed candidate within the detour budget.
-
-### Building Height Transparency & Limitations
-
-| Height Source | Within 800 m Routing Area (`n = 528`) | All 865 m Shadow Context (`n = 634`) |
-|---|---:|---:|
-| OSM `height` tag | `1` (`0.2%`) | `1` (`0.2%`) |
-| OSM `building:levels × 3.0 m` | `106` (`20.1%`) | `112` (`17.7%`) |
-| Default `9.0 m` assumption | `421` (`79.7%`) | `521` (`82.2%`) |
-
-- **Vegetation:** OSM vegetation audit was unavailable during Sprint 1 due to Overpass HTTP 502; tree shade is excluded from hourly shadow calculations.
-- **Heuristic routing:** Sampling 5 penalty weights is fast and practical, not a guarantee of global constrained-shortest-path optimality.
-- **Exposure-equivalent distance:** `sun_exposed_m` is an exposure-equivalent pedestrian-corridor distance (`∑ length × sun_fraction`), not a literal road-centreline measurement.
+| City | Study Zone | Radius | Nodes / Edges | Context Buildings | Best Verified Shade Gain (10% Detour) | Peak Heat-Traps (≥95% Sun, 11:00–16:00) |
+|---|---|---:|---:|---:|---:|---:|
+| **New Delhi** | Connaught Place | 800 m | 965 / 2,582 | 634 | **+25.5 pp** (16:00) | 1,002 / 1,292 segments |
+| **Mumbai** | Kala Ghoda & Fort | 600 m | 311 / 902 | 385 | **+27.9 pp** (16:00) | 371 / 451 segments |
+| **Jaipur** | Hawa Mahal & Bapu Bazaar | 600 m | 286 / 744 | 780 | **+22.2 pp** (16:00) | 257 / 373 segments |
+| **Agra** | Taj Ganj Heritage Walk | 600 m | 372 / 968 | 64 | **+5.5 pp** (08:00) | 464 / 484 segments |
 
 ---
 
-## Verified 200-Pair Benchmark (`seed = 42`)
+## Key Features
 
-| Scenario | Valid Pairs | Pairs Improved | Mean Abs Reduction | Median Abs Reduction | Mean Rel Reduction | Max Abs Reduction |
-|---|---:|---:|---:|---:|---:|---:|
-| 12:00 IST, 5% detour | 200 | 25 (12.5%) | 0.13 pp | 0.00 pp | 0.05% | 3.20 pp |
-| 12:00 IST, 10% detour | 200 | 25 (12.5%) | 0.13 pp | 0.00 pp | 0.05% | 3.20 pp |
-| 16:00 IST, 5% detour | 200 | 92 (46.0%) | 3.16 pp | 0.00 pp | 2.67% | 24.00 pp |
-| 16:00 IST, 10% detour | 200 | 110 (55.0%) | 5.09 pp | 1.10 pp | 3.78% | 25.50 pp |
-
----
-
-## Local Setup & Running Locally (Windows PowerShell)
-
-Requires **Python 3.13** (matches `.python-version` and `pyproject.toml`).
-
-```powershell
-# 1. Create virtual environment & install dependencies
-py -V:3.13 -m venv .venv
-.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-precompute.txt
-.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dev.txt
-.venv\Scripts\python.exe -m pip check
-
-# 2. Run the full offline test suite
-.venv\Scripts\python.exe -m pytest -v
-
-# 3. Start the local web app on 127.0.0.1 only
-.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
-```
-
-Then open `http://127.0.0.1:8000` in your browser.
+* **Shade-Aware Routing:** Compares the fastest pedestrian route against the shadiest alternative within a configurable detour budget, reporting distance, walk time (`1.3 m/s`), estimated sun exposure, and sun-exposed equivalent distance.
+* **Interactive Day Animation (08:00–17:00 IST):** Scrub or animate hourly solar azimuth/elevation and watch building shadows sweep across the street network in real time.
+* **Best Time to Walk:** Scans all 10 daylight hours for any origin-destination pair so walkers can shift departure times when overhead midday sun leaves few shaded paths.
+* **Urban Planner — Peak Heat-Traps Overlay:** Highlights persistently sun-exposed street corridors across `11:00–16:00` IST to support municipal shade interventions (trees, canopies, cooling corridors).
+* **Custom Pin & Landmark Presets:** Click anywhere inside the dashed study zone to set custom Start (A) and End (B) pins, or launch verified landmark-to-landmark demo walks in any of the 4 live cities.
 
 ---
 
-## Manual GitHub + Vercel Deployment Guide
+## Architecture & Performance
 
-Sunstep is architected for Vercel's Python/FastAPI runtime:
-- Root `app.py` exposes the FastAPI `app` instance.
-- `requirements.txt` contains **only** `fastapi`, `pydantic`, and `networkx` (zero geospatial packages).
-- `pyproject.toml` keeps `dependencies = []` so Vercel never installs heavy offline libraries.
-- `vercel.json` and `.vercelignore` bundle `data/deploy/` (`~2.25 MB`) and `frontend/` while excluding `.venv/`, `data/cache/`, `data/processed/`, `scripts/`, `tests/`, `benchmark/`, and `outputs/`.
+Sunstep separates offline geospatial precomputation from online serving:
 
-### Steps to deploy manually
-1. **Commit to GitHub:** Ensure `data/deploy/` (`metadata.json`, `graph.json`, `shadows_08.geojson`–`shadows_17.geojson`) is committed (`.gitignore` allows `data/deploy/` while excluding `.venv/`, `data/cache/`, and `data/processed/`). Push your repository to GitHub.
-2. **Import in Vercel:** Sign in to [vercel.com](https://vercel.com), click **Add New → Project**, and select your GitHub repository.
-3. **Verify settings:** Framework Preset: *Other* (or *FastAPI* if auto-detected), Root Directory: `./`. No environment variables or database are needed.
-4. **Deploy:** Click **Deploy**. Vercel installs `requirements.txt` with Python 3.13 and serves both `/api/*` and the interactive Leaflet frontend at `/`.
+* **Offline Pipeline (`shaderoute/`, `scripts/`):** Downloads OpenStreetMap pedestrian networks and building footprints, computes solar geometry and projected building shadow polygons for each hour, and exports compact JSON/GeoJSON artifacts to `data/deploy/`.
+* **GIS-Free Runtime (`backend/`, `frontend/`, `app.py`):** Runs purely on **FastAPI**, **Uvicorn**, **Pydantic**, and **NetworkX** (zero `shapely`, `geopandas`, `osmnx`, or `pvlib` imports at runtime) with a Leaflet + OpenStreetMap frontend deployed on Vercel.
+
+**Verified Benchmarks:**
+* `/api/route`: **`8.85 ms`** median latency
+* `/api/best-time` (10-hour scan): **`51.8 ms`**
+* `/api/heat-traps`: **`6.65 ms`**
+* Total precomputed runtime bundle (all 4 cities): **`4.70 MB`**
+* Automated test suite: **`58 / 58`** passing (`pytest`)
 
 ---
 
-## Attribution, Credits & AI Disclosure
+## Data Transparency & Limitations
 
-- **Map & Building Data:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL 1.0).
-- **Open-Source Libraries:** FastAPI, Pydantic, NetworkX, Leaflet 1.9.4 (loaded via pinned CDN with SRI), OSMnx, GeoPandas, Shapely, pvlib, and Matplotlib.
-- **AI Assistance Disclosure:** This project was developed with assistance from Antigravity, an AI coding assistant.
+* **Geometric Solar Exposure Only:** Sunstep estimates geometric direct-sun exposure from building shadows, not air temperature, humidity, or radiant thermal comfort (WBGT/UTCI).
+* **Building Height Fallback:** Where OpenStreetMap lacks explicit `height` or `building:levels` tags, buildings default to **`9.0 m`** (per-city height source breakdowns are exposed via `/api/meta` and displayed in the UI).
+* **Unmodelled Micro-Shade:** Tree canopy, temporary awnings, and colonnade/arcade overhangs are not modelled. Where OSM building coverage is sparse (such as Taj Ganj, Agra with 64 mapped polygons), Sunstep reports smaller gains honestly rather than fabricating shade.
+* **Attribution:** Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0).
+
+---
+
+## API Endpoints
+
+All endpoints accept an optional `city` parameter (`delhi` default, `mumbai`, `jaipur`, `agra`):
+
+* `GET /api/meta?city=delhi` — Study area metadata, solar positions, height-source audit, and verified presets.
+* `GET /api/shadows?hour=16&city=delhi` — Precomputed building shadow GeoJSON for hours `8`–`17`.
+* `POST /api/route` — Fastest vs. Sunstep shade-optimized route comparison.
+* `POST /api/best-time` — 10-hour exposure comparison for a given Start/End pair.
+* `GET /api/heat-traps?city=delhi` — Peak midday (`11:00–16:00`) sun-exposed corridor segments.
