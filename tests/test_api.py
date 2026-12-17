@@ -301,7 +301,7 @@ def test_static_frontend_served_at_root():
     assert client.get("/style.css").status_code == 200
     r_js = client.get("/app.js")
     assert r_js.status_code == 200
-    assert "basemaps.cartocdn.com" in r_js.text
+    assert "tile.openstreetmap.org" in r_js.text
 
 
 def test_backend_and_app_import_safety():
