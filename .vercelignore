@@ -1,0 +1,29 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Offline / large geospatial inputs & intermediate files (data/deploy/ IS included)
+data/source/
+data/cache/
+data/processed/
+data/height_report.txt
+
+# Offline scripts, tests, benchmarks, and preview renders
+scripts/
+tests/
+benchmark/
+outputs/
+requirements-precompute.txt
+requirements-dev.txt
+
+# Local env, git, and logs
+.git/
+.env
+.env.*
+*.log
+logs/
+.DS_Store
+Thumbs.db

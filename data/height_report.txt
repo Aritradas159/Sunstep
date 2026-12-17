@@ -1,0 +1,50 @@
+ShadeRoute - Sprint 1 data feasibility report
+============================================================
+Generated (UTC):     2026-12-09T13:08:25Z
+Study centre:        28.6315, 77.2167 (Connaught Place, New Delhi)
+Routing radius:      800 m
+Building context:    865 m (shadow casters only)
+Metric CRS:          EPSG:32643
+
+WALKING NETWORK (OSM network_type='walk', directed multigraph)
+  Nodes:                               965
+  Directed edges:                      2582
+  Parallel edges (key > 0):            49
+  Edges with curved geometry:          1306
+  Total directed edge length:          110570 m
+  Weakly connected components:         1
+  Strongly connected components:       1
+
+BUILDING HEIGHT SOURCES - all buildings within 865 m (n=634)
+  OSM 'height' tag                           1  (  0.2%)
+  'building:levels' x 3.0 m                112  ( 17.7%)
+  Default 9.0 m (ASSUMPTION)               521  ( 82.2%)
+
+BUILDING HEIGHT SOURCES - buildings touching the 800 m routing area (n=528)
+  OSM 'height' tag                           1  (  0.2%)
+  'building:levels' x 3.0 m                106  ( 20.1%)
+  Default 9.0 m (ASSUMPTION)               421  ( 79.7%)
+
+BUILDING CLEANING QA
+  raw_features_returned                 635
+  non_polygon_features_dropped          1
+  invalid_geometries_repaired           0
+  unrepairable_geometries_dropped       0
+  height_tag_present_but_unparseable    0
+  levels_tag_present_but_unparseable    1
+
+VEGETATION AUDIT (within 800 m)
+  status                                unavailable
+  reason                                HTTP 502 Bad Gateway from overpass-api.de during initial download (server at capacity); vegetation is not in data/cache/ and was not retried.
+  counts                                Not available (no counts fabricated)
+
+TREE SHADE DECISION
+  Tree shade is EXCLUDED from hourly shade calculations.
+  Reason: A static canopy buffer is not a time-dependent shadow, and OSM lacks reliable canopy geometry and height for trees in this area.
+
+IMPORTANT LIMITATIONS
+  - Estimates geometric direct-sun exposure only; NOT air temperature or thermal comfort.
+  - Buildings without OSM height or levels are assumed to be 9.0 m tall.
+  - Tree, awning, arcade and colonnade shade are not modelled.
+  - OSM completeness and accuracy vary; footprints may be missing or outdated.
+  - OSM vegetation audit is unavailable (Overpass API returned HTTP 502); tree counts are omitted rather than estimated.

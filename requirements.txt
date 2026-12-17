@@ -1,0 +1,6 @@
+# Deployed API runtime (installed by Vercel). Keep this MINIMAL.
+# Strictly NO osmnx, geopandas, shapely, pvlib, scipy or matplotlib here.
+fastapi==0.116.1
+uvicorn==0.35.0
+pydantic==2.11.7
+networkx==3.5

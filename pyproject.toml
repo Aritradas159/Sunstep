@@ -1,0 +1,13 @@
+[project]
+name = "shaderoute"
+version = "1.0.0"
+description = "Sunstep — Time-aware pedestrian shade routing for Connaught Place, New Delhi"
+readme = "README.md"
+requires-python = "~=3.13.0"
+license = { text = "MIT" }
+# Intentionally EMPTY: Vercel installs runtime dependencies from requirements.txt.
+# Heavy geospatial packages live only in requirements-precompute.txt (local use).
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

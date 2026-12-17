@@ -1,0 +1,307 @@
+{
+  "project": "ShadeRoute",
+  "schema_version": 1,
+  "generated_utc": "2026-12-09T13:08:25Z",
+  "study_area": {
+    "name": "Connaught Place, New Delhi, India",
+    "center_lat": 28.6315,
+    "center_lon": 77.2167,
+    "routing_radius_m": 800.0,
+    "building_context_radius_m": 865.0
+  },
+  "timezone": "Asia/Kolkata",
+  "calculation_date": "2026-05-15",
+  "hours": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "walking_speed_mps": 1.3,
+  "crs": "EPSG:32643",
+  "walking_graph": {
+    "nodes": 965,
+    "directed_edges": 2582,
+    "parallel_edges_key_gt_0": 49,
+    "edges_with_curved_geometry": 1306,
+    "total_edge_length_m": 110570.0,
+    "weakly_connected_components": 1,
+    "strongly_connected_components": 1
+  },
+  "buildings": {
+    "height_rules": {
+      "1_osm_height": "OSM 'height' tag parsed as metres",
+      "2_osm_levels": "'building:levels' x 3.0 m",
+      "3_default_fallback": "9.0 m (assumption)"
+    },
+    "all_context": {
+      "total": 634,
+      "counts": {
+        "osm_height": 1,
+        "osm_levels": 112,
+        "default_fallback": 521
+      },
+      "percentages": {
+        "osm_height": 0.2,
+        "osm_levels": 17.7,
+        "default_fallback": 82.2
+      }
+    },
+    "routing_area_only": {
+      "total": 528,
+      "counts": {
+        "osm_height": 1,
+        "osm_levels": 106,
+        "default_fallback": 421
+      },
+      "percentages": {
+        "osm_height": 0.2,
+        "osm_levels": 20.1,
+        "default_fallback": 79.7
+      }
+    },
+    "cleaning_qa": {
+      "raw_features_returned": 635,
+      "non_polygon_features_dropped": 1,
+      "invalid_geometries_repaired": 0,
+      "unrepairable_geometries_dropped": 0,
+      "height_tag_present_but_unparseable": 0,
+      "levels_tag_present_but_unparseable": 1
+    }
+  },
+  "vegetation_audit": {
+    "status": "unavailable",
+    "reason": "HTTP 502 Bad Gateway from overpass-api.de during initial download (server at capacity); vegetation is not in data/cache/ and was not retried.",
+    "counts": null
+  },
+  "tree_shade": {
+    "included_in_hourly_shade": false,
+    "decision": "Tree shade is EXCLUDED from hourly shade calculations.",
+    "reason": "A static canopy buffer is not a time-dependent shadow, and OSM lacks reliable canopy geometry and height for trees in this area."
+  },
+  "data_source": {
+    "name": "OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "url": "https://www.openstreetmap.org/copyright",
+    "retrieved_via": "Overpass API (overpass-api.de) using OSMnx"
+  },
+  "limitations": [
+    "Estimates geometric direct-sun exposure only; NOT air temperature or thermal comfort.",
+    "Buildings without OSM height or levels are assumed to be 9.0 m tall.",
+    "Tree, awning, arcade and colonnade shade are not modelled.",
+    "OSM completeness and accuracy vary; footprints may be missing or outdated.",
+    "OSM vegetation audit is unavailable (Overpass API returned HTTP 502); tree counts are omitted rather than estimated."
+  ],
+  "precompute": {
+    "generated_utc": "2026-12-09T13:20:15Z",
+    "min_elevation_deg": 5.0,
+    "max_shadow_length_m": 60.0,
+    "corridor_buffer_m": 4.5,
+    "simplify_tolerance_m": 0.5,
+    "coord_precision_decimals": 5,
+    "exposure_note": "Corridor shade fraction estimates geometric direct-sun exposure over a 4.5 m buffered pedestrian corridor from building shadows only; NOT air temperature.",
+    "solar_positions": {
+      "08": {
+        "hour": 8,
+        "timestamp": "2026-05-15T08:00:00+05:30",
+        "azimuth_deg": 84.158,
+        "apparent_elevation_deg": 30.965,
+        "casts_shadows": true
+      },
+      "09": {
+        "hour": 9,
+        "timestamp": "2026-05-15T09:00:00+05:30",
+        "azimuth_deg": 90.931,
+        "apparent_elevation_deg": 44.104,
+        "casts_shadows": true
+      },
+      "10": {
+        "hour": 10,
+        "timestamp": "2026-05-15T10:00:00+05:30",
+        "azimuth_deg": 99.617,
+        "apparent_elevation_deg": 57.205,
+        "casts_shadows": true
+      },
+      "11": {
+        "hour": 11,
+        "timestamp": "2026-05-15T11:00:00+05:30",
+        "azimuth_deg": 114.627,
+        "apparent_elevation_deg": 69.813,
+        "casts_shadows": true
+      },
+      "12": {
+        "hour": 12,
+        "timestamp": "2026-05-15T12:00:00+05:30",
+        "azimuth_deg": 156.79,
+        "apparent_elevation_deg": 79.47,
+        "casts_shadows": true
+      },
+      "13": {
+        "hour": 13,
+        "timestamp": "2026-05-15T13:00:00+05:30",
+        "azimuth_deg": 227.252,
+        "apparent_elevation_deg": 76.251,
+        "casts_shadows": true
+      },
+      "14": {
+        "hour": 14,
+        "timestamp": "2026-05-15T14:00:00+05:30",
+        "azimuth_deg": 253.097,
+        "apparent_elevation_deg": 64.682,
+        "casts_shadows": true
+      },
+      "15": {
+        "hour": 15,
+        "timestamp": "2026-05-15T15:00:00+05:30",
+        "azimuth_deg": 264.481,
+        "apparent_elevation_deg": 51.774,
+        "casts_shadows": true
+      },
+      "16": {
+        "hour": 16,
+        "timestamp": "2026-05-15T16:00:00+05:30",
+        "azimuth_deg": 272.109,
+        "apparent_elevation_deg": 38.634,
+        "casts_shadows": true
+      },
+      "17": {
+        "hour": 17,
+        "timestamp": "2026-05-15T17:00:00+05:30",
+        "azimuth_deg": 278.569,
+        "apparent_elevation_deg": 25.551,
+        "casts_shadows": true
+      }
+    },
+    "shadow_summary": {
+      "08": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 611,
+        "shadow_area_m2": 328003.8,
+        "geojson_bytes": 145660
+      },
+      "09": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 740,
+        "shadow_area_m2": 212468.7,
+        "geojson_bytes": 142267
+      },
+      "10": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 880,
+        "shadow_area_m2": 140954.5,
+        "geojson_bytes": 154019
+      },
+      "11": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 1013,
+        "shadow_area_m2": 85412.7,
+        "geojson_bytes": 160793
+      },
+      "12": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 1074,
+        "shadow_area_m2": 44726.7,
+        "geojson_bytes": 167736
+      },
+      "13": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 1066,
+        "shadow_area_m2": 58212.5,
+        "geojson_bytes": 168698
+      },
+      "14": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 944,
+        "shadow_area_m2": 104236.4,
+        "geojson_bytes": 164970
+      },
+      "15": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 828,
+        "shadow_area_m2": 165626.4,
+        "geojson_bytes": 157318
+      },
+      "16": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 686,
+        "shadow_area_m2": 247363.8,
+        "geojson_bytes": 144199
+      },
+      "17": {
+        "casting_buildings": 634,
+        "shadow_polygon_parts": 538,
+        "shadow_area_m2": 388726.0,
+        "geojson_bytes": 140399
+      }
+    },
+    "edge_exposure_summary": {
+      "08": {
+        "edges": 2582,
+        "edges_with_any_shade": 1162,
+        "mean_shade_fraction": 0.1209,
+        "max_shade_fraction": 1.0
+      },
+      "09": {
+        "edges": 2582,
+        "edges_with_any_shade": 924,
+        "mean_shade_fraction": 0.0726,
+        "max_shade_fraction": 1.0
+      },
+      "10": {
+        "edges": 2582,
+        "edges_with_any_shade": 810,
+        "mean_shade_fraction": 0.0446,
+        "max_shade_fraction": 0.8287
+      },
+      "11": {
+        "edges": 2582,
+        "edges_with_any_shade": 742,
+        "mean_shade_fraction": 0.0251,
+        "max_shade_fraction": 0.441
+      },
+      "12": {
+        "edges": 2582,
+        "edges_with_any_shade": 706,
+        "mean_shade_fraction": 0.0115,
+        "max_shade_fraction": 0.2407
+      },
+      "13": {
+        "edges": 2582,
+        "edges_with_any_shade": 688,
+        "mean_shade_fraction": 0.0145,
+        "max_shade_fraction": 0.2514
+      },
+      "14": {
+        "edges": 2582,
+        "edges_with_any_shade": 778,
+        "mean_shade_fraction": 0.0283,
+        "max_shade_fraction": 0.5735
+      },
+      "15": {
+        "edges": 2582,
+        "edges_with_any_shade": 862,
+        "mean_shade_fraction": 0.0501,
+        "max_shade_fraction": 0.8678
+      },
+      "16": {
+        "edges": 2582,
+        "edges_with_any_shade": 980,
+        "mean_shade_fraction": 0.0835,
+        "max_shade_fraction": 0.9912
+      },
+      "17": {
+        "edges": 2582,
+        "edges_with_any_shade": 1142,
+        "mean_shade_fraction": 0.135,
+        "max_shade_fraction": 1.0
+      }
+    },
+    "graph_json_bytes": 805720
+  }
+}

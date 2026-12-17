@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunstep — Heat-Aware Pedestrian Navigation (Connaught Place)</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Control Sidebar -->
+    <aside class="sidebar" aria-label="Sunstep routing controls">
+      <header class="brand-header">
+        <div class="brand-title-row">
+          <span class="brand-mark" aria-hidden="true">☀</span>
+          <div>
+            <h1>Sunstep</h1>
+            <p class="brand-subtitle">Heat-Aware Pedestrian Navigation · Connaught Place</p>
+          </div>
+        </div>
+        <div class="study-pill" id="study-pill">15 May 2026 · 800 m study zone · IST</div>
+
+        <!-- Indian Tourist Destinations Selector (V2 Preview) -->
+        <div class="destination-picker">
+          <label for="destination-select" class="dest-label">Destination</label>
+          <select id="destination-select" class="dest-select" aria-label="Select destination">
+            <option value="cp" selected>Connaught Place, New Delhi (Live)</option>
+            <option value="jaipur">Hawa Mahal &amp; Bapu Bazaar, Jaipur (V2 Roadmap)</option>
+            <option value="agra">Taj Ganj Heritage Walk, Agra (V2 Roadmap)</option>
+            <option value="mumbai">Kala Ghoda &amp; Fort, Mumbai (V2 Roadmap)</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Pin Selection Mode -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>1. Choose Start &amp; Destination</h2>
+          <button type="button" id="reset-pins-btn" class="text-btn">Reset pins</button>
+        </div>
+        <p class="helper-text" id="click-hint">
+          Click anywhere inside the dashed 800 m circle to set Start, then click again to set End.
+        </p>
+        <div class="pin-status-grid">
+          <button type="button" id="pick-start-btn" class="pin-chip active">
+            <span class="dot dot-start"></span>
+            <span class="pin-chip-text">
+              <strong>Start (A)</strong>
+              <span id="start-coord-label">Not set</span>
+            </span>
+          </button>
+          <button type="button" id="pick-end-btn" class="pin-chip">
+            <span class="dot dot-end"></span>
+            <span class="pin-chip-text">
+              <strong>End (B)</strong>
+              <span id="end-coord-label">Not set</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5 Demo Preset Routes -->
+      <section class="panel-section">
+        <h2>Demo Routes (Connaught Place)</h2>
+        <div id="preset-list" class="preset-list" role="group" aria-label="Preset routes"></div>
+      </section>
+
+      <!-- Time of Day & Animation -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>2. Departure Time (IST)</h2>
+          <span class="value-badge" id="hour-label">16:00 IST</span>
+        </div>
+        <input
+          type="range"
+          id="hour-slider"
+          min="8"
+          max="17"
+          step="1"
+          value="16"
+          aria-label="Departure hour in IST"
+        />
+        <div class="slider-ticks">
+          <span>08:00</span>
+          <span>12:00</span>
+          <span>17:00</span>
+        </div>
+        <div class="solar-readout" id="solar-readout">Loading solar angles…</div>
+        <button type="button" id="play-btn" class="primary-btn">
+          ▶ Play Day Animation (08:00–17:00)
+        </button>
+      </section>
+
+      <!-- Standout Feature: Best Time to Walk Chart -->
+      <section class="panel-section best-time-section" aria-label="Best time to walk chart">
+        <div class="section-head">
+          <h2>Best Time to Walk</h2>
+          <span class="best-time-badge" id="best-time-badge">—</span>
+        </div>
+        <p class="helper-text" id="best-time-subtitle">
+          Estimated Sunstep sun exposure by hour (click any bar to switch).
+        </p>
+        <div id="best-time-chart" class="best-time-chart" role="list"></div>
+      </section>
+
+      <!-- Detour Budget -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>3. Max Detour Budget</h2>
+          <span class="value-badge" id="detour-label">10%</span>
+        </div>
+        <input
+          type="range"
+          id="detour-slider"
+          min="0"
+          max="30"
+          step="1"
+          value="10"
+          aria-label="Maximum detour budget percentage"
+        />
+        <div class="slider-ticks">
+          <span>0% (Fastest)</span>
+          <span>15%</span>
+          <span>30%</span>
+        </div>
+      </section>
+
+      <!-- Standout Feature: Urban Planner Peak Heat-Traps -->
+      <section class="panel-section heat-trap-section">
+        <label class="toggle-row" for="heat-trap-toggle">
+          <input type="checkbox" id="heat-trap-toggle" />
+          <span class="toggle-label">Urban Planner: Peak Heat-Traps (11:00–16:00)</span>
+        </label>
+        <p class="helper-text heat-trap-summary hidden" id="heat-trap-summary"></p>
+      </section>
+
+      <!-- Transparency & Limitations -->
+      <section class="panel-section transparency-box">
+        <h2>Data Transparency</h2>
+        <div class="transparency-badge" id="height-badge">
+          Loading building height coverage…
+        </div>
+        <p class="disclaimer-text">
+          Estimates <strong>geometric direct-sun exposure</strong> over a 4.5 m buffered
+          pedestrian corridor from building shadows only (not air temperature or thermal comfort).
+          Tree, awning, and arcade shade are excluded.
+        </p>
+      </section>
+    </aside>
+
+    <!-- Main Interactive Map Stage -->
+    <main class="map-stage" id="map-stage">
+      <div id="map" role="application" aria-label="Connaught Place shade-routing map"></div>
+
+      <!-- Non-blocking V2 Roadmap Info Banner -->
+      <div id="info-banner" class="info-banner hidden" role="status" aria-live="polite">
+        <span id="info-banner-text"></span>
+        <button type="button" id="info-close-btn" class="banner-close info-close" aria-label="Dismiss info">×</button>
+      </div>
+
+      <!-- Non-blocking Error Banner -->
+      <div id="error-banner" class="error-banner hidden" role="alert" aria-live="polite">
+        <span id="error-banner-text"></span>
+        <button type="button" id="error-close-btn" class="banner-close" aria-label="Dismiss message">×</button>
+      </div>
+
+      <!-- Map Legend -->
+      <div class="map-legend" aria-label="Map legend">
+        <div class="legend-item"><span class="line-swatch line-fastest"></span> Fastest route</div>
+        <div class="legend-item"><span class="line-swatch line-sunstep"></span> Sunstep route</div>
+        <div class="legend-item"><span class="box-swatch box-shadow"></span> Building shadows</div>
+        <div class="legend-item"><span class="box-swatch box-boundary"></span> 800 m study zone</div>
+        <div class="legend-item hidden" id="legend-heat-trap">
+          <span class="line-swatch line-heat-trap"></span> Peak heat-traps (≥95% sun)
+        </div>
+      </div>
+
+      <!-- Movable, Resizable, Collapsible Floating Comparison Card -->
+      <section class="comparison-card" id="comparison-card" aria-live="polite">
+        <div class="card-header drag-handle" id="card-drag-handle" title="Drag to move panel">
+          <div class="card-header-left">
+            <span class="grip-icon" aria-hidden="true">⋮⋮</span>
+            <div class="card-title-wrap">
+              <h3>Route Comparison</h3>
+              <p class="card-status" id="route-status">Select a route to compare</p>
+            </div>
+          </div>
+          <div class="card-header-actions">
+            <div class="gain-pill" id="gain-pill">—</div>
+            <button
+              type="button"
+              id="card-reset-btn"
+              class="icon-btn"
+              title="Reset panel position and size"
+              aria-label="Reset panel position and size"
+            >↺</button>
+            <button
+              type="button"
+              id="card-collapse-btn"
+              class="icon-btn"
+              title="Collapse or expand panel"
+              aria-label="Collapse panel"
+              aria-expanded="true"
+            >−</button>
+          </div>
+        </div>
+
+        <div class="card-body" id="card-body">
+          <div class="comparison-grid">
+            <div class="route-col col-fastest">
+              <div class="col-title">
+                <span class="line-swatch line-fastest"></span> Fastest Route
+              </div>
+              <dl class="metrics-list">
+                <div><dt>Distance</dt><dd id="fast-dist">—</dd></div>
+                <div><dt>Walk time</dt><dd id="fast-time">—</dd></div>
+                <div><dt>Est. sun exposure</dt><dd id="fast-sun-pct">—</dd></div>
+                <div><dt>Sun-exposed eq.</dt><dd id="fast-sun-m">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="route-col col-sunstep">
+              <div class="col-title">
+                <span class="line-swatch line-sunstep"></span> Sunstep Route
+              </div>
+              <dl class="metrics-list">
+                <div><dt>Distance</dt><dd id="sun-dist">—</dd></div>
+                <div><dt>Walk time</dt><dd id="sun-time">—</dd></div>
+                <div><dt>Est. sun exposure</dt><dd id="sun-sun-pct">—</dd></div>
+                <div><dt>Detour / extra</dt><dd id="sun-detour">—</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="card-footer" id="card-footer-note">
+            Corridor exposure is an exposure-equivalent estimate at 1.3 m/s walking speed.
+          </div>
+        </div>
+
+        <div
+          class="resize-handle"
+          id="card-resize-handle"
+          title="Drag to resize panel"
+          aria-hidden="true"
+        ></div>
+      </section>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="/app.js"></script>
+</body>
+</html>

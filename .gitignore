@@ -1,0 +1,29 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large / regenerable data (data/deploy/ IS committed)
+data/source/
+data/cache/
+data/processed/
+
+# Secrets and local environment
+.env
+.env.*
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+.DS_Store
+Thumbs.db
+
+# Vercel local state
+.vercel/
