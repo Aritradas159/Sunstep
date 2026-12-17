@@ -335,3 +335,70 @@ def test_backend_and_app_import_safety():
         check=True,
     )
     assert proc.stdout.strip() == "OK"
+
+
+def test_multicity_endpoints_jaipur_agra_mumbai():
+    for city in ("jaipur", "agra", "mumbai"):
+        r_meta = client.get("/api/meta", params={"city": city})
+        assert r_meta.status_code == 200
+        meta = r_meta.json()
+        assert meta["study_area"]["routing_radius_m"] == 600.0
+        assert len(meta["presets"]) >= 3
+
+        r_sh = client.get("/api/shadows", params={"hour": 16, "city": city})
+        assert r_sh.status_code == 200
+        assert r_sh.json()["geojson"]["type"] == "FeatureCollection"
+
+        p1 = meta["presets"][0]
+        r_route = client.post(
+            "/api/route",
+            json={
+                "city": city,
+                "start": {"lat": p1["start"][0], "lon": p1["start"][1]},
+                "end": {"lat": p1["end"][0], "lon": p1["end"][1]},
+                "hour": p1["recommended_hour"],
+                "detour_pct": 10.0,
+            },
+        )
+        assert r_route.status_code == 200
+        rdata = r_route.json()
+        assert rdata["snapped_start"]["node_id"] == p1["origin_node"]
+        assert rdata["snapped_end"]["node_id"] == p1["dest_node"]
+        assert rdata["fastest"]["metrics"]["distance_m"] > 0
+
+        r_bt = client.post(
+            "/api/best-time",
+            json={
+                "city": city,
+                "start": {"lat": p1["start"][0], "lon": p1["start"][1]},
+                "end": {"lat": p1["end"][0], "lon": p1["end"][1]},
+                "detour_pct": 10.0,
+            },
+        )
+        assert r_bt.status_code == 200
+        assert len(r_bt.json()["hourly"]) == 10
+
+        r_ht = client.get("/api/heat-traps", params={"city": city})
+        assert r_ht.status_code == 200
+        ht = r_ht.json()
+        assert ht["hours_analyzed"] == [11, 12, 13, 14, 15, 16]
+        assert ht["total_edges"] > 0
+        assert ht["geojson"]["type"] == "FeatureCollection"
+
+
+def test_invalid_city_returns_400():
+    assert client.get("/api/meta", params={"city": "unknown_city"}).status_code == 400
+    assert client.get("/api/shadows", params={"hour": 16, "city": "unknown_city"}).status_code == 400
+    assert client.get("/api/heat-traps", params={"city": "unknown_city"}).status_code == 400
+    r_route = client.post(
+        "/api/route",
+        json={
+            "city": "unknown_city",
+            "start": {"lat": 28.6312, "lon": 77.22222},
+            "end": {"lat": 28.633, "lon": 77.21665},
+            "hour": 16,
+            "detour_pct": 10.0,
+        },
+    )
+    assert r_route.status_code == 400
+    assert "detail" in r_route.json()

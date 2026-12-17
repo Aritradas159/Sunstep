@@ -33,8 +33,10 @@ from shaderoute.router import (
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEPLOY_DIR = PROJECT_ROOT / "data" / "deploy"
+CITIES_DEPLOY_DIR = DEPLOY_DIR / "cities"
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 
+SUPPORTED_CITIES: tuple[str, ...] = ("delhi", "jaipur", "agra", "mumbai")
 PEAK_HEAT_HOURS: tuple[int, ...] = (11, 12, 13, 14, 15, 16)
 HEAT_TRAP_THRESHOLD_PCT = 95.0
 
@@ -99,34 +101,49 @@ PRESET_ROUTES: list[dict[str, Any]] = [
 # ---------------------------------------------------------------------------
 
 
-@lru_cache(maxsize=1)
-def get_metadata() -> dict[str, Any]:
-    path = DEPLOY_DIR / "metadata.json"
+def validate_city(city: str) -> str:
+    """Validate and normalize a city identifier (returns HTTP 400 if unsupported)."""
+    normalized = (city or "").strip().lower()
+    if normalized not in SUPPORTED_CITIES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported city '{city}'. Supported cities: {', '.join(SUPPORTED_CITIES)}.",
+        )
+    return normalized
+
+
+def _city_dir(city: str) -> Path:
+    return DEPLOY_DIR if city == "delhi" else (CITIES_DEPLOY_DIR / city)
+
+
+@lru_cache(maxsize=8)
+def get_metadata(city: str = "delhi") -> dict[str, Any]:
+    path = (DEPLOY_DIR / "metadata.json") if city == "delhi" else (_city_dir(city) / "meta.json")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=1)
-def get_router() -> ShadeRouter:
-    return ShadeRouter.from_json_file(DEPLOY_DIR / "graph.json")
+@lru_cache(maxsize=8)
+def get_router(city: str = "delhi") -> ShadeRouter:
+    return ShadeRouter.from_json_file(_city_dir(city) / "graph.json")
 
 
-@lru_cache(maxsize=16)
-def get_hourly_shadows(hour: int) -> dict[str, Any]:
+@lru_cache(maxsize=64)
+def get_hourly_shadows(hour: int, city: str = "delhi") -> dict[str, Any]:
     if hour not in HOURS:
         raise ValueError(f"Unsupported hour: {hour}")
-    path = DEPLOY_DIR / f"shadows_{hour:02d}.geojson"
+    path = _city_dir(city) / f"shadows_{hour:02d}.geojson"
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-@lru_cache(maxsize=1)
-def get_heat_traps_summary() -> dict[str, Any]:
+@lru_cache(maxsize=8)
+def get_heat_traps_summary(city: str = "delhi") -> dict[str, Any]:
     """Identify persistently sun-exposed street corridors during peak hours (11:00–16:00 IST).
 
     Deduplicates directed edges into undirected segments keyed by (min(u, v), max(u, v), key),
     computes mean peak sun exposure across hours 11..16, and flags segments >= 95%.
-    100% GIS-free; uses only precomputed `data/deploy/graph.json` edge attributes.
+    100% GIS-free; uses only precomputed `graph.json` edge attributes.
     """
-    router = get_router()
+    router = get_router(city)
     peak_keys = [f"shade_{h:02d}" for h in PEAK_HEAT_HOURS]
 
     # Group directed edges into undirected segments without losing parallel edges.
@@ -139,7 +156,6 @@ def get_heat_traps_summary() -> dict[str, Any]:
     features: list[dict[str, Any]] = []
 
     for (u_min, v_max, k), group in segments.items():
-        # Average across both directions if present; every edge carries shade_11..shade_16.
         dir_exposures: list[float] = []
         for _u, _v, _k, d in group:
             mean_shade = sum(float(d[pk]) for pk in peak_keys) / len(peak_keys)
@@ -187,9 +203,9 @@ def get_heat_traps_summary() -> dict[str, Any]:
     }
 
 
-# Warm core read-only artifacts at module import (no deprecated startup hook).
-get_metadata()
-get_router()
+# Warm default Delhi artifacts at module import (no deprecated startup hook).
+get_metadata("delhi")
+get_router("delhi")
 
 
 # ---------------------------------------------------------------------------
@@ -207,6 +223,7 @@ class RouteRequest(BaseModel):
     end: PointCoord
     hour: int = Field(..., ge=8, le=17, description="Departure hour in IST (8..17)")
     detour_pct: float = Field(10.0, ge=0.0, le=30.0, description="Max acceptable detour percentage (0..30)")
+    city: str = Field("delhi", description="Supported city ID (delhi, jaipur, agra, mumbai)")
 
 
 class RouteMetricsOut(BaseModel):
@@ -294,6 +311,7 @@ class BestTimeRequest(BaseModel):
     start: PointCoord
     end: PointCoord
     detour_pct: float = Field(10.0, ge=0.0, le=30.0, description="Max acceptable detour percentage (0..30)")
+    city: str = Field("delhi", description="Supported city ID (delhi, jaipur, agra, mumbai)")
 
 
 class BestTimeHourOut(BaseModel):
@@ -332,9 +350,11 @@ app = FastAPI(
 
 
 @app.get("/api/meta", response_model=MetaResponse)
-def api_meta() -> MetaResponse:
+def api_meta(city: str = Query("delhi", description="City ID (delhi, jaipur, agra, mumbai)")) -> MetaResponse:
     """Return study-area metadata, hourly solar angles, height transparency, and presets."""
-    meta = get_metadata()
+    city_id = validate_city(city)
+    meta = get_metadata(city_id)
+    presets = PRESET_ROUTES if city_id == "delhi" else meta.get("presets", [])
     return MetaResponse(
         app_name="Sunstep",
         study_area=meta["study_area"],
@@ -347,21 +367,25 @@ def api_meta() -> MetaResponse:
         building_heights_all_context=meta["buildings"]["all_context"],
         limitations=meta["limitations"],
         data_source=meta["data_source"],
-        presets=PRESET_ROUTES,
+        presets=presets,
     )
 
 
 @app.get("/api/shadows", response_model=ShadowsResponse)
-def api_shadows(hour: int = Query(..., description="Hour of day in IST (8..17)")) -> ShadowsResponse:
+def api_shadows(
+    hour: int = Query(..., description="Hour of day in IST (8..17)"),
+    city: str = Query("delhi", description="City ID (delhi, jaipur, agra, mumbai)"),
+) -> ShadowsResponse:
     """Return precomputed hourly building-shadow GeoJSON and solar angles."""
+    city_id = validate_city(city)
     if hour not in HOURS:
         raise HTTPException(
             status_code=400,
             detail=f"Invalid hour '{hour}'. Sunstep supports hourly slots from 8 (08:00) to 17 (17:00) IST.",
         )
 
-    meta = get_metadata()
-    fc = get_hourly_shadows(hour)
+    meta = get_metadata(city_id)
+    fc = get_hourly_shadows(hour, city_id)
     solar = meta["precompute"]["solar_positions"][f"{hour:02d}"]
     area_m2 = float(fc.get("properties", {}).get("shadow_area_m2", 0.0))
 
@@ -375,8 +399,9 @@ def api_shadows(hour: int = Query(..., description="Hour of day in IST (8..17)")
 
 @app.post("/api/route", response_model=RouteResponse)
 def api_route(payload: RouteRequest) -> RouteResponse:
-    """Compute Fastest and Sunstep routes between two Connaught Place coordinates."""
-    router = get_router()
+    """Compute Fastest and Sunstep routes between two coordinates in the selected city."""
+    city_id = validate_city(payload.city)
+    router = get_router(city_id)
     try:
         res = router.route(
             start_lat=payload.start.lat,
@@ -425,7 +450,8 @@ def api_route(payload: RouteRequest) -> RouteResponse:
 @app.post("/api/best-time", response_model=BestTimeResponse)
 def api_best_time(payload: BestTimeRequest) -> BestTimeResponse:
     """Evaluate a snapped OD pair across all 10 hours (08:00–17:00 IST) to find the shadiest departure hour."""
-    router = get_router()
+    city_id = validate_city(payload.city)
+    router = get_router(city_id)
     try:
         validate_coordinate(
             payload.start.lat,
@@ -489,9 +515,10 @@ def api_best_time(payload: BestTimeRequest) -> BestTimeResponse:
 
 
 @app.get("/api/heat-traps", response_model=HeatTrapsResponse)
-def api_heat_traps() -> HeatTrapsResponse:
+def api_heat_traps(city: str = Query("delhi", description="City ID (delhi, jaipur, agra, mumbai)")) -> HeatTrapsResponse:
     """Return persistently sun-exposed (>= 95%) street corridors during peak hours (11:00–16:00 IST)."""
-    return HeatTrapsResponse(**get_heat_traps_summary())
+    city_id = validate_city(city)
+    return HeatTrapsResponse(**get_heat_traps_summary(city_id))
 
 
 @app.get("/favicon.ico", include_in_schema=False)

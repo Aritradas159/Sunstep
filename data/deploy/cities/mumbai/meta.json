@@ -1,0 +1,362 @@
+{
+  "project": "Sunstep",
+  "city_id": "mumbai",
+  "schema_version": 1,
+  "generated_utc": "2026-12-17T19:20:20Z",
+  "study_area": {
+    "name": "Kala Ghoda & Fort, Mumbai",
+    "center_lat": 18.9281,
+    "center_lon": 72.8321,
+    "routing_radius_m": 600.0,
+    "building_context_radius_m": 665.0
+  },
+  "timezone": "Asia/Kolkata",
+  "calculation_date": "2026-05-15",
+  "hours": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "walking_speed_mps": 1.3,
+  "crs": "EPSG:32643",
+  "walking_graph": {
+    "nodes": 311,
+    "directed_edges": 902,
+    "parallel_edges_key_gt_0": 16,
+    "edges_with_curved_geometry": 380,
+    "total_edge_length_m": 47243.4,
+    "weakly_connected_components": 1,
+    "strongly_connected_components": 1
+  },
+  "buildings": {
+    "height_rules": {
+      "1_osm_height": "OSM 'height' tag parsed as metres",
+      "2_osm_levels": "'building:levels' x 3.0 m",
+      "3_default_fallback": "9.0 m (assumption)"
+    },
+    "all_context": {
+      "total": 385,
+      "counts": {
+        "osm_height": 2,
+        "osm_levels": 62,
+        "default_fallback": 321
+      },
+      "percentages": {
+        "osm_height": 0.5,
+        "osm_levels": 16.1,
+        "default_fallback": 83.4
+      }
+    },
+    "routing_area_only": {
+      "total": 313,
+      "counts": {
+        "osm_height": 2,
+        "osm_levels": 52,
+        "default_fallback": 259
+      },
+      "percentages": {
+        "osm_height": 0.6,
+        "osm_levels": 16.6,
+        "default_fallback": 82.7
+      }
+    },
+    "cleaning_qa": {
+      "raw_features_returned": 387,
+      "non_polygon_features_dropped": 2,
+      "invalid_geometries_repaired": 0,
+      "unrepairable_geometries_dropped": 0,
+      "height_tag_present_but_unparseable": 0,
+      "levels_tag_present_but_unparseable": 0
+    }
+  },
+  "presets": [
+    {
+      "id": "mumbai-preset-1",
+      "name": "CSMVS Museum → Hutatma Chowk",
+      "description": "Kala Ghoda to Dr D.N. Road heritage walk (843 m fastest; +27.9 pp shade at 16:00).",
+      "start": [
+        18.92587,
+        72.83255
+      ],
+      "end": [
+        18.9327,
+        72.83118
+      ],
+      "origin_node": 14122215143,
+      "dest_node": 14433583073,
+      "recommended_hour": 16
+    },
+    {
+      "id": "mumbai-preset-2",
+      "name": "Hutatma Chowk → Madame Cama Rd",
+      "description": "Southbound Fort walk from Crown Street to Esplanade (903 m fastest; +26.5 pp shade at 16:00).",
+      "start": [
+        18.93251,
+        72.83188
+      ],
+      "end": [
+        18.92499,
+        72.83205
+      ],
+      "origin_node": 2168470072,
+      "dest_node": 14122215121,
+      "recommended_hour": 16
+    },
+    {
+      "id": "mumbai-preset-3",
+      "name": "Kala Ghoda → Horniman Circle",
+      "description": "Art precinct walk to Asiatic Library & Horniman Circle (655 m fastest; +26.3 pp shade at 16:00).",
+      "start": [
+        18.92864,
+        72.83145
+      ],
+      "end": [
+        18.93156,
+        72.8355
+      ],
+      "origin_node": 13701955563,
+      "dest_node": 1704905464,
+      "recommended_hour": 16
+    },
+    {
+      "id": "mumbai-preset-4",
+      "name": "Veer Nariman Rd → Esplanade Ave (Morning)",
+      "description": "Morning walk past Central Telegraph Office to Kala Ghoda (897 m fastest; +25.9 pp shade at 08:00).",
+      "start": [
+        18.93267,
+        72.82997
+      ],
+      "end": [
+        18.92578,
+        72.83178
+      ],
+      "origin_node": 13464335938,
+      "dest_node": 14122215110,
+      "recommended_hour": 8
+    }
+  ],
+  "precompute": {
+    "generated_utc": "2026-12-17T19:20:20Z",
+    "min_elevation_deg": 5.0,
+    "max_shadow_length_m": 60.0,
+    "corridor_buffer_m": 4.5,
+    "simplify_tolerance_m": 0.5,
+    "coord_precision_decimals": 5,
+    "solar_positions": {
+      "08": {
+        "hour": 8,
+        "timestamp": "2026-05-15T08:00:00+05:30",
+        "azimuth_deg": 77.58,
+        "apparent_elevation_deg": 25.451,
+        "casts_shadows": true
+      },
+      "09": {
+        "hour": 9,
+        "timestamp": "2026-05-15T09:00:00+05:30",
+        "azimuth_deg": 80.76,
+        "apparent_elevation_deg": 39.375,
+        "casts_shadows": true
+      },
+      "10": {
+        "hour": 10,
+        "timestamp": "2026-05-15T10:00:00+05:30",
+        "azimuth_deg": 83.6,
+        "apparent_elevation_deg": 53.425,
+        "casts_shadows": true
+      },
+      "11": {
+        "hour": 11,
+        "timestamp": "2026-05-15T11:00:00+05:30",
+        "azimuth_deg": 86.241,
+        "apparent_elevation_deg": 67.553,
+        "casts_shadows": true
+      },
+      "12": {
+        "hour": 12,
+        "timestamp": "2026-05-15T12:00:00+05:30",
+        "azimuth_deg": 88.891,
+        "apparent_elevation_deg": 81.724,
+        "casts_shadows": true
+      },
+      "13": {
+        "hour": 13,
+        "timestamp": "2026-05-15T13:00:00+05:30",
+        "azimuth_deg": 270.672,
+        "apparent_elevation_deg": 84.09,
+        "casts_shadows": true
+      },
+      "14": {
+        "hour": 14,
+        "timestamp": "2026-05-15T14:00:00+05:30",
+        "azimuth_deg": 273.408,
+        "apparent_elevation_deg": 69.917,
+        "casts_shadows": true
+      },
+      "15": {
+        "hour": 15,
+        "timestamp": "2026-05-15T15:00:00+05:30",
+        "azimuth_deg": 276.033,
+        "apparent_elevation_deg": 55.783,
+        "casts_shadows": true
+      },
+      "16": {
+        "hour": 16,
+        "timestamp": "2026-05-15T16:00:00+05:30",
+        "azimuth_deg": 278.836,
+        "apparent_elevation_deg": 41.722,
+        "casts_shadows": true
+      },
+      "17": {
+        "hour": 17,
+        "timestamp": "2026-05-15T17:00:00+05:30",
+        "azimuth_deg": 281.955,
+        "apparent_elevation_deg": 27.781,
+        "casts_shadows": true
+      }
+    },
+    "shadow_summary": {
+      "08": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 171,
+        "shadow_area_m2": 246739.6,
+        "geojson_bytes": 60908
+      },
+      "09": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 252,
+        "shadow_area_m2": 149586.6,
+        "geojson_bytes": 63088
+      },
+      "10": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 339,
+        "shadow_area_m2": 93522.7,
+        "geojson_bytes": 64033
+      },
+      "11": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 397,
+        "shadow_area_m2": 53191.3,
+        "geojson_bytes": 66148
+      },
+      "12": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 423,
+        "shadow_area_m2": 18840.4,
+        "geojson_bytes": 63695
+      },
+      "13": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 424,
+        "shadow_area_m2": 13554.1,
+        "geojson_bytes": 61817
+      },
+      "14": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 395,
+        "shadow_area_m2": 47160.7,
+        "geojson_bytes": 64146
+      },
+      "15": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 356,
+        "shadow_area_m2": 85627.9,
+        "geojson_bytes": 64060
+      },
+      "16": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 275,
+        "shadow_area_m2": 137087.7,
+        "geojson_bytes": 63380
+      },
+      "17": {
+        "casting_buildings": 385,
+        "shadow_polygon_parts": 203,
+        "shadow_area_m2": 222292.4,
+        "geojson_bytes": 61070
+      }
+    },
+    "edge_exposure_summary": {
+      "08": {
+        "edges": 902,
+        "edges_with_any_shade": 414,
+        "mean_shade_fraction": 0.1864,
+        "max_shade_fraction": 1.0
+      },
+      "09": {
+        "edges": 902,
+        "edges_with_any_shade": 298,
+        "mean_shade_fraction": 0.096,
+        "max_shade_fraction": 1.0
+      },
+      "10": {
+        "edges": 902,
+        "edges_with_any_shade": 252,
+        "mean_shade_fraction": 0.0462,
+        "max_shade_fraction": 0.6507
+      },
+      "11": {
+        "edges": 902,
+        "edges_with_any_shade": 186,
+        "mean_shade_fraction": 0.02,
+        "max_shade_fraction": 0.3502
+      },
+      "12": {
+        "edges": 902,
+        "edges_with_any_shade": 162,
+        "mean_shade_fraction": 0.0058,
+        "max_shade_fraction": 0.1454
+      },
+      "13": {
+        "edges": 902,
+        "edges_with_any_shade": 152,
+        "mean_shade_fraction": 0.0035,
+        "max_shade_fraction": 0.1761
+      },
+      "14": {
+        "edges": 902,
+        "edges_with_any_shade": 196,
+        "mean_shade_fraction": 0.0175,
+        "max_shade_fraction": 0.6639
+      },
+      "15": {
+        "edges": 902,
+        "edges_with_any_shade": 236,
+        "mean_shade_fraction": 0.0416,
+        "max_shade_fraction": 0.8562
+      },
+      "16": {
+        "edges": 902,
+        "edges_with_any_shade": 298,
+        "mean_shade_fraction": 0.0838,
+        "max_shade_fraction": 0.919
+      },
+      "17": {
+        "edges": 902,
+        "edges_with_any_shade": 366,
+        "mean_shade_fraction": 0.1619,
+        "max_shade_fraction": 1.0
+      }
+    },
+    "graph_json_bytes": 270042
+  },
+  "data_source": {
+    "name": "OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "url": "https://www.openstreetmap.org/copyright",
+    "retrieved_via": "Overpass API (overpass-api.de) using OSMnx"
+  },
+  "limitations": [
+    "Estimates geometric direct-sun exposure only; NOT air temperature or thermal comfort.",
+    "Buildings without OSM height or levels are assumed to be 9.0 m tall.",
+    "Tree, awning, arcade and colonnade shade are not modelled.",
+    "OSM completeness and accuracy vary; footprints may be missing or outdated."
+  ]
+}

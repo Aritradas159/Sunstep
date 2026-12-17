@@ -21,19 +21,19 @@
           <span class="brand-mark" aria-hidden="true">☀</span>
           <div>
             <h1>Sunstep</h1>
-            <p class="brand-subtitle">Heat-Aware Pedestrian Navigation · Connaught Place</p>
+            <p class="brand-subtitle" id="brand-subtitle">Heat-Aware Pedestrian Navigation · Connaught Place</p>
           </div>
         </div>
         <div class="study-pill" id="study-pill">15 May 2026 · 800 m study zone · IST</div>
 
-        <!-- Indian Tourist Destinations Selector (V2 Preview) -->
+        <!-- Live Multi-City Destination Selector -->
         <div class="destination-picker">
           <label for="destination-select" class="dest-label">Destination</label>
           <select id="destination-select" class="dest-select" aria-label="Select destination">
-            <option value="cp" selected>Connaught Place, New Delhi (Live)</option>
-            <option value="jaipur">Hawa Mahal &amp; Bapu Bazaar, Jaipur (V2 Roadmap)</option>
-            <option value="agra">Taj Ganj Heritage Walk, Agra (V2 Roadmap)</option>
-            <option value="mumbai">Kala Ghoda &amp; Fort, Mumbai (V2 Roadmap)</option>
+            <option value="delhi" selected>Connaught Place, New Delhi (Live)</option>
+            <option value="jaipur">Hawa Mahal &amp; Bapu Bazaar, Jaipur (Live)</option>
+            <option value="agra">Taj Ganj Heritage Walk, Agra (Live)</option>
+            <option value="mumbai">Kala Ghoda &amp; Fort, Mumbai (Live)</option>
           </select>
         </div>
       </header>
@@ -65,9 +65,9 @@
         </div>
       </section>
 
-      <!-- 5 Demo Preset Routes -->
+      <!-- Demo Preset Routes -->
       <section class="panel-section">
-        <h2>Demo Routes (Connaught Place)</h2>
+        <h2 id="presets-heading">Demo Routes</h2>
         <div id="preset-list" class="preset-list" role="group" aria-label="Preset routes"></div>
       </section>
 
@@ -175,7 +175,7 @@
         <div class="legend-item"><span class="line-swatch line-fastest"></span> Fastest route</div>
         <div class="legend-item"><span class="line-swatch line-sunstep"></span> Sunstep route</div>
         <div class="legend-item"><span class="box-swatch box-shadow"></span> Building shadows</div>
-        <div class="legend-item"><span class="box-swatch box-boundary"></span> 800 m study zone</div>
+        <div class="legend-item"><span class="box-swatch box-boundary"></span> <span id="legend-boundary-label">800 m study zone</span></div>
         <div class="legend-item hidden" id="legend-heat-trap">
           <span class="line-swatch line-heat-trap"></span> Peak heat-traps (≥95% sun)
         </div>

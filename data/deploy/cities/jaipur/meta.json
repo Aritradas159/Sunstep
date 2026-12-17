@@ -1,0 +1,362 @@
+{
+  "project": "Sunstep",
+  "city_id": "jaipur",
+  "schema_version": 1,
+  "generated_utc": "2026-12-17T19:07:50Z",
+  "study_area": {
+    "name": "Hawa Mahal & Bapu Bazaar, Jaipur",
+    "center_lat": 26.9239,
+    "center_lon": 75.8267,
+    "routing_radius_m": 600.0,
+    "building_context_radius_m": 665.0
+  },
+  "timezone": "Asia/Kolkata",
+  "calculation_date": "2026-05-15",
+  "hours": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "walking_speed_mps": 1.3,
+  "crs": "EPSG:32643",
+  "walking_graph": {
+    "nodes": 286,
+    "directed_edges": 744,
+    "parallel_edges_key_gt_0": 9,
+    "edges_with_curved_geometry": 352,
+    "total_edge_length_m": 44587.6,
+    "weakly_connected_components": 1,
+    "strongly_connected_components": 1
+  },
+  "buildings": {
+    "height_rules": {
+      "1_osm_height": "OSM 'height' tag parsed as metres",
+      "2_osm_levels": "'building:levels' x 3.0 m",
+      "3_default_fallback": "9.0 m (assumption)"
+    },
+    "all_context": {
+      "total": 780,
+      "counts": {
+        "osm_height": 1,
+        "osm_levels": 1,
+        "default_fallback": 778
+      },
+      "percentages": {
+        "osm_height": 0.1,
+        "osm_levels": 0.1,
+        "default_fallback": 99.7
+      }
+    },
+    "routing_area_only": {
+      "total": 635,
+      "counts": {
+        "osm_height": 1,
+        "osm_levels": 1,
+        "default_fallback": 633
+      },
+      "percentages": {
+        "osm_height": 0.2,
+        "osm_levels": 0.2,
+        "default_fallback": 99.7
+      }
+    },
+    "cleaning_qa": {
+      "raw_features_returned": 780,
+      "non_polygon_features_dropped": 0,
+      "invalid_geometries_repaired": 0,
+      "unrepairable_geometries_dropped": 0,
+      "height_tag_present_but_unparseable": 0,
+      "levels_tag_present_but_unparseable": 0
+    }
+  },
+  "presets": [
+    {
+      "id": "jaipur-preset-1",
+      "name": "Badi Chaupar → MSB Ka Rasta",
+      "description": "Old City market walk south from Badi Chaupar (658 m fastest; +22.2 pp shade at 16:00).",
+      "start": [
+        26.92317,
+        75.82701
+      ],
+      "end": [
+        26.91855,
+        75.82721
+      ],
+      "origin_node": 1812532514,
+      "dest_node": 8643167529,
+      "recommended_hour": 16
+    },
+    {
+      "id": "jaipur-preset-2",
+      "name": "Chandi Ki Taksal → Gopalji Ka Rasta",
+      "description": "Amer Road to heritage bazaar lanes (1,071 m fastest; +21.2 pp shade at 16:00).",
+      "start": [
+        26.92818,
+        75.82823
+      ],
+      "end": [
+        26.92151,
+        75.82395
+      ],
+      "origin_node": 4748295507,
+      "dest_node": 317132551,
+      "recommended_hour": 16
+    },
+    {
+      "id": "jaipur-preset-3",
+      "name": "Gopalji Ka Rasta → Virendra Pol",
+      "description": "Northbound walk via Vidyadhar Ka Rasta toward Jantar Mantar (679 m fastest; +20.8 pp shade at 16:00).",
+      "start": [
+        26.92162,
+        75.82349
+      ],
+      "end": [
+        26.92466,
+        75.82421
+      ],
+      "origin_node": 317132507,
+      "dest_node": 1813472401,
+      "recommended_hour": 16
+    },
+    {
+      "id": "jaipur-preset-4",
+      "name": "Amer Road → Tripolia Bazaar (Morning)",
+      "description": "Morning walk past Hawa Mahal toward Tripolia Gate (518 m fastest; +19.5 pp shade at 08:00).",
+      "start": [
+        26.92514,
+        75.82743
+      ],
+      "end": [
+        26.92362,
+        75.82396
+      ],
+      "origin_node": 2658139651,
+      "dest_node": 11093093952,
+      "recommended_hour": 8
+    }
+  ],
+  "precompute": {
+    "generated_utc": "2026-12-17T19:07:50Z",
+    "min_elevation_deg": 5.0,
+    "max_shadow_length_m": 60.0,
+    "corridor_buffer_m": 4.5,
+    "simplify_tolerance_m": 0.5,
+    "coord_precision_decimals": 5,
+    "solar_positions": {
+      "08": {
+        "hour": 8,
+        "timestamp": "2026-05-15T08:00:00+05:30",
+        "azimuth_deg": 82.604,
+        "apparent_elevation_deg": 29.548,
+        "casts_shadows": true
+      },
+      "09": {
+        "hour": 9,
+        "timestamp": "2026-05-15T09:00:00+05:30",
+        "azimuth_deg": 88.668,
+        "apparent_elevation_deg": 42.869,
+        "casts_shadows": true
+      },
+      "10": {
+        "hour": 10,
+        "timestamp": "2026-05-15T10:00:00+05:30",
+        "azimuth_deg": 96.137,
+        "apparent_elevation_deg": 56.22,
+        "casts_shadows": true
+      },
+      "11": {
+        "hour": 11,
+        "timestamp": "2026-05-15T11:00:00+05:30",
+        "azimuth_deg": 108.505,
+        "apparent_elevation_deg": 69.296,
+        "casts_shadows": true
+      },
+      "12": {
+        "hour": 12,
+        "timestamp": "2026-05-15T12:00:00+05:30",
+        "azimuth_deg": 145.428,
+        "apparent_elevation_deg": 80.374,
+        "casts_shadows": true
+      },
+      "13": {
+        "hour": 13,
+        "timestamp": "2026-05-15T13:00:00+05:30",
+        "azimuth_deg": 228.564,
+        "apparent_elevation_deg": 78.308,
+        "casts_shadows": true
+      },
+      "14": {
+        "hour": 14,
+        "timestamp": "2026-05-15T14:00:00+05:30",
+        "azimuth_deg": 255.321,
+        "apparent_elevation_deg": 66.33,
+        "casts_shadows": true
+      },
+      "15": {
+        "hour": 15,
+        "timestamp": "2026-05-15T15:00:00+05:30",
+        "azimuth_deg": 265.913,
+        "apparent_elevation_deg": 53.142,
+        "casts_shadows": true
+      },
+      "16": {
+        "hour": 16,
+        "timestamp": "2026-05-15T16:00:00+05:30",
+        "azimuth_deg": 272.896,
+        "apparent_elevation_deg": 39.788,
+        "casts_shadows": true
+      },
+      "17": {
+        "hour": 17,
+        "timestamp": "2026-05-15T17:00:00+05:30",
+        "azimuth_deg": 278.835,
+        "apparent_elevation_deg": 26.507,
+        "casts_shadows": true
+      }
+    },
+    "shadow_summary": {
+      "08": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 270,
+        "shadow_area_m2": 191999.8,
+        "geojson_bytes": 92310
+      },
+      "09": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 401,
+        "shadow_area_m2": 117606.8,
+        "geojson_bytes": 98979
+      },
+      "10": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 559,
+        "shadow_area_m2": 69062.3,
+        "geojson_bytes": 97535
+      },
+      "11": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 627,
+        "shadow_area_m2": 38680.5,
+        "geojson_bytes": 94631
+      },
+      "12": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 687,
+        "shadow_area_m2": 22396.5,
+        "geojson_bytes": 108122
+      },
+      "13": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 683,
+        "shadow_area_m2": 26843.2,
+        "geojson_bytes": 108308
+      },
+      "14": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 548,
+        "shadow_area_m2": 54407.2,
+        "geojson_bytes": 105866
+      },
+      "15": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 464,
+        "shadow_area_m2": 85220.5,
+        "geojson_bytes": 101323
+      },
+      "16": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 408,
+        "shadow_area_m2": 124432.9,
+        "geojson_bytes": 94526
+      },
+      "17": {
+        "casting_buildings": 780,
+        "shadow_polygon_parts": 344,
+        "shadow_area_m2": 184533.6,
+        "geojson_bytes": 83088
+      }
+    },
+    "edge_exposure_summary": {
+      "08": {
+        "edges": 744,
+        "edges_with_any_shade": 376,
+        "mean_shade_fraction": 0.1448,
+        "max_shade_fraction": 0.9198
+      },
+      "09": {
+        "edges": 744,
+        "edges_with_any_shade": 338,
+        "mean_shade_fraction": 0.0833,
+        "max_shade_fraction": 0.8057
+      },
+      "10": {
+        "edges": 744,
+        "edges_with_any_shade": 314,
+        "mean_shade_fraction": 0.0463,
+        "max_shade_fraction": 0.5113
+      },
+      "11": {
+        "edges": 744,
+        "edges_with_any_shade": 288,
+        "mean_shade_fraction": 0.0241,
+        "max_shade_fraction": 0.2778
+      },
+      "12": {
+        "edges": 744,
+        "edges_with_any_shade": 278,
+        "mean_shade_fraction": 0.0135,
+        "max_shade_fraction": 0.1486
+      },
+      "13": {
+        "edges": 744,
+        "edges_with_any_shade": 280,
+        "mean_shade_fraction": 0.0184,
+        "max_shade_fraction": 0.1901
+      },
+      "14": {
+        "edges": 744,
+        "edges_with_any_shade": 302,
+        "mean_shade_fraction": 0.0423,
+        "max_shade_fraction": 0.3123
+      },
+      "15": {
+        "edges": 744,
+        "edges_with_any_shade": 316,
+        "mean_shade_fraction": 0.074,
+        "max_shade_fraction": 0.5339
+      },
+      "16": {
+        "edges": 744,
+        "edges_with_any_shade": 336,
+        "mean_shade_fraction": 0.111,
+        "max_shade_fraction": 0.7408
+      },
+      "17": {
+        "edges": 744,
+        "edges_with_any_shade": 366,
+        "mean_shade_fraction": 0.1563,
+        "max_shade_fraction": 1.0
+      }
+    },
+    "graph_json_bytes": 231999
+  },
+  "data_source": {
+    "name": "OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "url": "https://www.openstreetmap.org/copyright",
+    "retrieved_via": "Overpass API (overpass-api.de) using OSMnx"
+  },
+  "limitations": [
+    "Estimates geometric direct-sun exposure only; NOT air temperature or thermal comfort.",
+    "Buildings without OSM height or levels are assumed to be 9.0 m tall.",
+    "Tree, awning, arcade and colonnade shade are not modelled.",
+    "OSM completeness and accuracy vary; footprints may be missing or outdated."
+  ]
+}

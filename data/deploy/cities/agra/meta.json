@@ -1,0 +1,362 @@
+{
+  "project": "Sunstep",
+  "city_id": "agra",
+  "schema_version": 1,
+  "generated_utc": "2026-12-17T19:10:40Z",
+  "study_area": {
+    "name": "Taj Ganj Heritage Walk, Agra",
+    "center_lat": 27.1682,
+    "center_lon": 78.0421,
+    "routing_radius_m": 600.0,
+    "building_context_radius_m": 665.0
+  },
+  "timezone": "Asia/Kolkata",
+  "calculation_date": "2026-05-15",
+  "hours": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "walking_speed_mps": 1.3,
+  "crs": "EPSG:32644",
+  "walking_graph": {
+    "nodes": 372,
+    "directed_edges": 968,
+    "parallel_edges_key_gt_0": 4,
+    "edges_with_curved_geometry": 580,
+    "total_edge_length_m": 50925.4,
+    "weakly_connected_components": 1,
+    "strongly_connected_components": 1
+  },
+  "buildings": {
+    "height_rules": {
+      "1_osm_height": "OSM 'height' tag parsed as metres",
+      "2_osm_levels": "'building:levels' x 3.0 m",
+      "3_default_fallback": "9.0 m (assumption)"
+    },
+    "all_context": {
+      "total": 64,
+      "counts": {
+        "osm_height": 0,
+        "osm_levels": 6,
+        "default_fallback": 58
+      },
+      "percentages": {
+        "osm_height": 0.0,
+        "osm_levels": 9.4,
+        "default_fallback": 90.6
+      }
+    },
+    "routing_area_only": {
+      "total": 59,
+      "counts": {
+        "osm_height": 0,
+        "osm_levels": 6,
+        "default_fallback": 53
+      },
+      "percentages": {
+        "osm_height": 0.0,
+        "osm_levels": 10.2,
+        "default_fallback": 89.8
+      }
+    },
+    "cleaning_qa": {
+      "raw_features_returned": 64,
+      "non_polygon_features_dropped": 0,
+      "invalid_geometries_repaired": 0,
+      "unrepairable_geometries_dropped": 0,
+      "height_tag_present_but_unparseable": 0,
+      "levels_tag_present_but_unparseable": 0
+    }
+  },
+  "presets": [
+    {
+      "id": "agra-preset-1",
+      "name": "Taj Ganj East → Taj East Gate",
+      "description": "Short heritage approach to Taj Mahal East Gate (356 m fastest; +2.3 pp shade at 16:00).",
+      "start": [
+        27.16848,
+        78.04376
+      ],
+      "end": [
+        27.17123,
+        78.04409
+      ],
+      "origin_node": 3532937466,
+      "dest_node": 5279295760,
+      "recommended_hour": 16
+    },
+    {
+      "id": "agra-preset-2",
+      "name": "Taj West Gate → Gummat Chauraha",
+      "description": "Southbound walk from West Gate into Taj Ganj (1,020 m fastest; +1.8 pp shade at 16:00).",
+      "start": [
+        27.17099,
+        78.04007
+      ],
+      "end": [
+        27.16403,
+        78.04272
+      ],
+      "origin_node": 14053134546,
+      "dest_node": 3533054493,
+      "recommended_hour": 16
+    },
+    {
+      "id": "agra-preset-3",
+      "name": "Taj Ganj South → Taj South Gate",
+      "description": "Inner lane walk toward Kuttra Omurkhan and South Gate (636 m fastest; +1.7 pp shade at 16:00).",
+      "start": [
+        27.1657,
+        78.04009
+      ],
+      "end": [
+        27.16965,
+        78.0415
+      ],
+      "origin_node": 3533082131,
+      "dest_node": 3532937487,
+      "recommended_hour": 16
+    },
+    {
+      "id": "agra-preset-4",
+      "name": "Taj East Gate Rd → Kuttra Omurkhan (Morning)",
+      "description": "Morning walk from East Gate Road into Taj Ganj core (833 m fastest; +5.5 pp shade at 08:00).",
+      "start": [
+        27.17152,
+        78.04648
+      ],
+      "end": [
+        27.1682,
+        78.04176
+      ],
+      "origin_node": 14181618253,
+      "dest_node": 9926260707,
+      "recommended_hour": 8
+    }
+  ],
+  "precompute": {
+    "generated_utc": "2026-12-17T19:10:40Z",
+    "min_elevation_deg": 5.0,
+    "max_shadow_length_m": 60.0,
+    "corridor_buffer_m": 4.5,
+    "simplify_tolerance_m": 0.5,
+    "coord_precision_decimals": 5,
+    "solar_positions": {
+      "08": {
+        "hour": 8,
+        "timestamp": "2026-05-15T08:00:00+05:30",
+        "azimuth_deg": 83.615,
+        "apparent_elevation_deg": 31.534,
+        "casts_shadows": true
+      },
+      "09": {
+        "hour": 9,
+        "timestamp": "2026-05-15T09:00:00+05:30",
+        "azimuth_deg": 89.887,
+        "apparent_elevation_deg": 44.844,
+        "casts_shadows": true
+      },
+      "10": {
+        "hour": 10,
+        "timestamp": "2026-05-15T10:00:00+05:30",
+        "azimuth_deg": 97.894,
+        "apparent_elevation_deg": 58.148,
+        "casts_shadows": true
+      },
+      "11": {
+        "hour": 11,
+        "timestamp": "2026-05-15T11:00:00+05:30",
+        "azimuth_deg": 112.045,
+        "apparent_elevation_deg": 71.062,
+        "casts_shadows": true
+      },
+      "12": {
+        "hour": 12,
+        "timestamp": "2026-05-15T12:00:00+05:30",
+        "azimuth_deg": 157.809,
+        "apparent_elevation_deg": 81.101,
+        "casts_shadows": true
+      },
+      "13": {
+        "hour": 13,
+        "timestamp": "2026-05-15T13:00:00+05:30",
+        "azimuth_deg": 234.248,
+        "apparent_elevation_deg": 76.612,
+        "casts_shadows": true
+      },
+      "14": {
+        "hour": 14,
+        "timestamp": "2026-05-15T14:00:00+05:30",
+        "azimuth_deg": 256.845,
+        "apparent_elevation_deg": 64.357,
+        "casts_shadows": true
+      },
+      "15": {
+        "hour": 15,
+        "timestamp": "2026-05-15T15:00:00+05:30",
+        "azimuth_deg": 266.769,
+        "apparent_elevation_deg": 51.159,
+        "casts_shadows": true
+      },
+      "16": {
+        "hour": 16,
+        "timestamp": "2026-05-15T16:00:00+05:30",
+        "azimuth_deg": 273.617,
+        "apparent_elevation_deg": 37.833,
+        "casts_shadows": true
+      },
+      "17": {
+        "hour": 17,
+        "timestamp": "2026-05-15T17:00:00+05:30",
+        "azimuth_deg": 279.576,
+        "apparent_elevation_deg": 24.601,
+        "casts_shadows": true
+      }
+    },
+    "shadow_summary": {
+      "08": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 56,
+        "shadow_area_m2": 15922.7,
+        "geojson_bytes": 11019
+      },
+      "09": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 62,
+        "shadow_area_m2": 9378.2,
+        "geojson_bytes": 10649
+      },
+      "10": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 67,
+        "shadow_area_m2": 6258.1,
+        "geojson_bytes": 11166
+      },
+      "11": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 68,
+        "shadow_area_m2": 3953.6,
+        "geojson_bytes": 11386
+      },
+      "12": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 74,
+        "shadow_area_m2": 1950.2,
+        "geojson_bytes": 11015
+      },
+      "13": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 67,
+        "shadow_area_m2": 3049.1,
+        "geojson_bytes": 10956
+      },
+      "14": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 66,
+        "shadow_area_m2": 5414.8,
+        "geojson_bytes": 10955
+      },
+      "15": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 62,
+        "shadow_area_m2": 8247.4,
+        "geojson_bytes": 10341
+      },
+      "16": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 63,
+        "shadow_area_m2": 13067.8,
+        "geojson_bytes": 10680
+      },
+      "17": {
+        "casting_buildings": 64,
+        "shadow_polygon_parts": 56,
+        "shadow_area_m2": 23461.6,
+        "geojson_bytes": 10886
+      }
+    },
+    "edge_exposure_summary": {
+      "08": {
+        "edges": 968,
+        "edges_with_any_shade": 122,
+        "mean_shade_fraction": 0.02,
+        "max_shade_fraction": 0.8713
+      },
+      "09": {
+        "edges": 968,
+        "edges_with_any_shade": 106,
+        "mean_shade_fraction": 0.0125,
+        "max_shade_fraction": 0.7042
+      },
+      "10": {
+        "edges": 968,
+        "edges_with_any_shade": 94,
+        "mean_shade_fraction": 0.0077,
+        "max_shade_fraction": 0.5469
+      },
+      "11": {
+        "edges": 968,
+        "edges_with_any_shade": 80,
+        "mean_shade_fraction": 0.0037,
+        "max_shade_fraction": 0.2876
+      },
+      "12": {
+        "edges": 968,
+        "edges_with_any_shade": 76,
+        "mean_shade_fraction": 0.0015,
+        "max_shade_fraction": 0.1015
+      },
+      "13": {
+        "edges": 968,
+        "edges_with_any_shade": 76,
+        "mean_shade_fraction": 0.0023,
+        "max_shade_fraction": 0.1418
+      },
+      "14": {
+        "edges": 968,
+        "edges_with_any_shade": 86,
+        "mean_shade_fraction": 0.0046,
+        "max_shade_fraction": 0.3666
+      },
+      "15": {
+        "edges": 968,
+        "edges_with_any_shade": 100,
+        "mean_shade_fraction": 0.0077,
+        "max_shade_fraction": 0.6684
+      },
+      "16": {
+        "edges": 968,
+        "edges_with_any_shade": 110,
+        "mean_shade_fraction": 0.0119,
+        "max_shade_fraction": 0.8766
+      },
+      "17": {
+        "edges": 968,
+        "edges_with_any_shade": 122,
+        "mean_shade_fraction": 0.02,
+        "max_shade_fraction": 0.9898
+      }
+    },
+    "graph_json_bytes": 305609
+  },
+  "data_source": {
+    "name": "OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "url": "https://www.openstreetmap.org/copyright",
+    "retrieved_via": "Overpass API (overpass-api.de) using OSMnx"
+  },
+  "limitations": [
+    "Estimates geometric direct-sun exposure only; NOT air temperature or thermal comfort.",
+    "Buildings without OSM height or levels are assumed to be 9.0 m tall.",
+    "Tree, awning, arcade and colonnade shade are not modelled.",
+    "OSM completeness and accuracy vary; footprints may be missing or outdated."
+  ]
+}

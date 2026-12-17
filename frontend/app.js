@@ -13,13 +13,8 @@
 (() => {
   "use strict";
 
-  const V2_DESTINATIONS = {
-    jaipur: "Hawa Mahal & Bapu Bazaar, Jaipur",
-    agra: "Taj Ganj Heritage Walk, Agra",
-    mumbai: "Kala Ghoda & Fort, Mumbai",
-  };
-
   const state = {
+    city: "delhi",
     meta: null,
     hour: 16,
     detourPct: 10,
@@ -29,9 +24,11 @@
     activePresetId: null,
     isPlaying: false,
     playTimerId: null,
-    shadowCache: new Map(),
-    heatTrapsCache: null,
+    shadowCache: new Map(),    // `${city}:${hour}` -> ShadowsResponse
+    heatTrapsCache: new Map(), // city -> HeatTrapsResponse
     bestTimeData: null,
+    citySeq: 0,
+    cityController: null,
     updateSeq: 0,
     activeController: null,
     bestTimeSeq: 0,
@@ -41,6 +38,7 @@
   };
 
   const els = {
+    brandSubtitle: document.getElementById("brand-subtitle"),
     studyPill: document.getElementById("study-pill"),
     destSelect: document.getElementById("destination-select"),
     clickHint: document.getElementById("click-hint"),
@@ -49,6 +47,7 @@
     startCoordLabel: document.getElementById("start-coord-label"),
     endCoordLabel: document.getElementById("end-coord-label"),
     resetPinsBtn: document.getElementById("reset-pins-btn"),
+    presetsHeading: document.getElementById("presets-heading"),
     presetList: document.getElementById("preset-list"),
     hourSlider: document.getElementById("hour-slider"),
     hourLabel: document.getElementById("hour-label"),
@@ -62,6 +61,7 @@
     heatTrapToggle: document.getElementById("heat-trap-toggle"),
     heatTrapSummary: document.getElementById("heat-trap-summary"),
     legendHeatTrap: document.getElementById("legend-heat-trap"),
+    legendBoundaryLabel: document.getElementById("legend-boundary-label"),
     heightBadge: document.getElementById("height-badge"),
     infoBanner: document.getElementById("info-banner"),
     infoBannerText: document.getElementById("info-banner-text"),
@@ -88,6 +88,7 @@
   };
 
   let map = null;
+  let boundaryCircle = null;
   let shadowLayer = null;
   let heatTrapLayer = null;
   let sunstepLayer = null;
@@ -143,7 +144,7 @@
     });
     tileLayer.addTo(map);
 
-    L.circle([centerLat, centerLon], {
+    boundaryCircle = L.circle([centerLat, centerLon], {
       radius: radiusM,
       color: "#0f766e",
       weight: 2,
@@ -343,10 +344,11 @@
     state.pickTarget = target;
     els.pickStartBtn.classList.toggle("active", target === "start");
     els.pickEndBtn.classList.toggle("active", target === "end");
+    const rad = state.meta ? Math.round(state.meta.study_area.routing_radius_m) : 800;
     els.clickHint.textContent =
       target === "start"
-        ? "Click inside the dashed 800 m circle to place Start (A)."
-        : "Click inside the dashed 800 m circle to place End (B).";
+        ? `Click inside the dashed ${rad} m circle to place Start (A).`
+        : `Click inside the dashed ${rad} m circle to place End (B).`;
   }
 
   function setStartPin(coord) {
@@ -430,24 +432,29 @@
       `Sun azimuth ${sp.azimuth_deg.toFixed(1)}° · elevation ${sp.apparent_elevation_deg.toFixed(1)}° → shadows cast ${shadowDir}`;
   }
 
-  async function fetchShadows(hour, signal) {
-    if (state.shadowCache.has(hour)) {
-      return state.shadowCache.get(hour);
+  async function fetchShadows(city, hour, signal) {
+    const cacheKey = `${city}:${hour}`;
+    if (state.shadowCache.has(cacheKey)) {
+      return state.shadowCache.get(cacheKey);
     }
-    const resp = await fetch(`/api/shadows?hour=${encodeURIComponent(hour)}`, { signal });
+    const resp = await fetch(
+      `/api/shadows?hour=${encodeURIComponent(hour)}&city=${encodeURIComponent(city)}`,
+      { signal }
+    );
     const data = await resp.json();
     if (!resp.ok) {
       throw new Error(data.detail || `Failed to load shadows (HTTP ${resp.status}).`);
     }
-    state.shadowCache.set(hour, data);
+    state.shadowCache.set(cacheKey, data);
     return data;
   }
 
-  async function fetchRoute(start, end, hour, detourPct, signal) {
+  async function fetchRoute(city, start, end, hour, detourPct, signal) {
     const resp = await fetch("/api/route", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        city,
         start: { lat: start.lat, lon: start.lon },
         end: { lat: end.lat, lon: end.lon },
         hour,
@@ -566,6 +573,7 @@
     state.activeController = controller;
     const seq = ++state.updateSeq;
 
+    const city = state.city;
     const hour = state.hour;
     const detourPct = state.detourPct;
     const start = state.start ? { ...state.start } : null;
@@ -575,10 +583,10 @@
     highlightBestTimeActiveHour();
 
     try {
-      const shadowPromise = fetchShadows(hour, controller.signal);
+      const shadowPromise = fetchShadows(city, hour, controller.signal);
       const routePromise =
         start && end
-          ? fetchRoute(start, end, hour, detourPct, controller.signal)
+          ? fetchRoute(city, start, end, hour, detourPct, controller.signal)
           : Promise.resolve(null);
 
       const [shadowData, routeData] = await Promise.all([shadowPromise, routePromise]);
@@ -711,6 +719,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          city: state.city,
           start: { lat: state.start.lat, lon: state.start.lon },
           end: { lat: state.end.lat, lon: state.end.lon },
           detour_pct: state.detourPct,
@@ -819,18 +828,19 @@
       removeHeatTrapOverlay();
       return;
     }
-    if (state.heatTrapsCache) {
-      renderHeatTrapOverlay(state.heatTrapsCache);
+    const city = state.city;
+    if (state.heatTrapsCache.has(city)) {
+      renderHeatTrapOverlay(state.heatTrapsCache.get(city));
       return;
     }
     try {
-      const resp = await fetch("/api/heat-traps");
+      const resp = await fetch(`/api/heat-traps?city=${encodeURIComponent(city)}`);
       const data = await resp.json();
       if (!resp.ok) {
         throw new Error(data.detail || `Failed to load heat-traps (HTTP ${resp.status}).`);
       }
-      state.heatTrapsCache = data;
-      if (els.heatTrapToggle.checked) {
+      state.heatTrapsCache.set(city, data);
+      if (els.heatTrapToggle.checked && state.city === city) {
         renderHeatTrapOverlay(data);
       }
     } catch (err) {
@@ -933,16 +943,7 @@
     els.playBtn.addEventListener("click", toggleAnimation);
 
     els.destSelect.addEventListener("change", () => {
-      const val = els.destSelect.value;
-      if (val === "cp") {
-        clearInfo();
-        return;
-      }
-      const destName = V2_DESTINATIONS[val] || "Selected destination";
-      showInfo(
-        `${destName} is on the V2 roadmap. Connaught Place, New Delhi is the current live prototype; ` +
-        "the same offline precomputation pipeline is designed to expand to these destinations in V2."
-      );
+      switchCity(els.destSelect.value);
     });
 
     els.hourSlider.addEventListener("input", () => {
@@ -966,36 +967,84 @@
     });
   }
 
+  function applyCityMetadata(meta) {
+    state.meta = meta;
+    const area = meta.study_area;
+    const rad = Math.round(area.routing_radius_m);
+
+    els.brandSubtitle.textContent = `Heat-Aware Pedestrian Navigation · ${area.name}`;
+    els.studyPill.textContent = `${meta.calculation_date} · ${rad} m study zone · IST`;
+    els.legendBoundaryLabel.textContent = `${rad} m study zone`;
+    els.presetsHeading.textContent = `Demo Routes (${area.name.split(",")[0]})`;
+
+    const pcts = meta.building_heights_routing_area.percentages;
+    els.heightBadge.textContent =
+      `Building heights (${rad} m): ${pcts.osm_height.toFixed(1)}% OSM height · ` +
+      `${pcts.osm_levels.toFixed(1)}% levels · ${pcts.default_fallback.toFixed(1)}% 9 m default`;
+
+    if (!map) {
+      initMap(area.center_lat, area.center_lon, area.routing_radius_m);
+    } else {
+      if (boundaryCircle) {
+        boundaryCircle.setLatLng([area.center_lat, area.center_lon]);
+        boundaryCircle.setRadius(area.routing_radius_m);
+      }
+      map.setView([area.center_lat, area.center_lon], 16, { animate: true });
+    }
+
+    renderPresets(meta.presets || []);
+    setPickTarget("start");
+
+    if (els.heatTrapToggle.checked) {
+      removeHeatTrapOverlay();
+      toggleHeatTraps(true);
+    } else {
+      removeHeatTrapOverlay();
+    }
+
+    if (meta.presets && meta.presets.length > 0) {
+      selectPreset(meta.presets[0]);
+    } else {
+      resetPins();
+      refreshMapAndRoutes({ fitToRoutes: false });
+    }
+  }
+
+  async function switchCity(cityId) {
+    stopAnimation();
+    clearError();
+    clearInfo();
+
+    if (state.cityController) state.cityController.abort();
+    if (state.activeController) state.activeController.abort();
+    if (state.bestTimeController) state.bestTimeController.abort();
+
+    const controller = new AbortController();
+    state.cityController = controller;
+    const seq = ++state.citySeq;
+
+    try {
+      const resp = await fetch(`/api/meta?city=${encodeURIComponent(cityId)}`, {
+        signal: controller.signal,
+      });
+      const meta = await resp.json();
+      if (seq !== state.citySeq) return;
+      if (!resp.ok) {
+        throw new Error(meta.detail || `Failed to load city '${cityId}' (HTTP ${resp.status}).`);
+      }
+      state.city = cityId;
+      applyCityMetadata(meta);
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      if (seq !== state.citySeq) return;
+      showError(err instanceof Error ? err.message : "Failed to switch destination.");
+    }
+  }
+
   async function bootstrap() {
     wireControls();
     renderBestTimeEmpty();
-    try {
-      const resp = await fetch("/api/meta");
-      const meta = await resp.json();
-      if (!resp.ok) {
-        throw new Error(meta.detail || `Failed to load app metadata (HTTP ${resp.status}).`);
-      }
-      state.meta = meta;
-
-      const area = meta.study_area;
-      els.studyPill.textContent = `${meta.calculation_date} · ${area.routing_radius_m} m study zone · IST`;
-
-      const pcts = meta.building_heights_routing_area.percentages;
-      els.heightBadge.textContent =
-        `Building heights (800 m): ${pcts.osm_height.toFixed(1)}% OSM height · ` +
-        `${pcts.osm_levels.toFixed(1)}% levels · ${pcts.default_fallback.toFixed(1)}% 9 m default`;
-
-      initMap(area.center_lat, area.center_lon, area.routing_radius_m);
-      renderPresets(meta.presets);
-
-      if (meta.presets && meta.presets.length > 0) {
-        selectPreset(meta.presets[0]);
-      } else {
-        refreshMapAndRoutes({ fitToRoutes: false });
-      }
-    } catch (err) {
-      showError(err instanceof Error ? err.message : "Failed to initialize Sunstep.");
-    }
+    await switchCity(els.destSelect.value || "delhi");
   }
 
   bootstrap();
