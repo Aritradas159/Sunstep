@@ -19,7 +19,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -492,6 +492,12 @@ def api_best_time(payload: BestTimeRequest) -> BestTimeResponse:
 def api_heat_traps() -> HeatTrapsResponse:
     """Return persistently sun-exposed (>= 95%) street corridors during peak hours (11:00–16:00 IST)."""
     return HeatTrapsResponse(**get_heat_traps_summary())
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> Response:
+    """Return 204 No Content so browsers do not log a 404 for /favicon.ico."""
+    return Response(status_code=204)
 
 
 # Mount static frontend LAST so /api/* routes always take precedence.
